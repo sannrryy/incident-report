@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Incident Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{ --desk:#d9d9d9; --bar:#1f2a44; --muted:#555; box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --desk:#15171c; --bar:#2c3a5e; --muted:#aaa; } }
+  :root[data-theme="dark"]{ --desk:#15171c; --bar:#2c3a5e; --muted:#aaa; }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+  body{ margin:0; background:var(--desk); font-family:Arial,Helvetica,sans-serif; }
+  .top{ background:var(--bar); color:#fff; position:sticky; top:0; z-index:10; }
+  .top .in{ max-width:820px; margin:0 auto; padding:10px 14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; font-weight:600; font-size:15px; }
+  .btn{ padding:9px 16px; font-weight:600; font-size:14px; border-radius:6px; border:1.5px solid rgba(255,255,255,.7); color:#fff; background:transparent; cursor:pointer; font-family:inherit; }
+  .btn.main{ background:#f2b632; color:#1b1b1b; border-color:#f2b632; }
+  .btn:disabled{ opacity:.6; cursor:wait; }
+  .wrap{ padding:16px 8px 8px; }
+  .sheet{ background:#fff; color:#000; width:794px; min-height:1123px; margin:0 auto; padding:70px 54px 60px; box-sizing:border-box; box-shadow:0 1px 10px rgba(0,0,0,.3); font-family:Arial,Helvetica,sans-serif; }
+  .frm{ border:1px solid #000; }
+  .title{ background:#e6e6e6; text-align:center; font-weight:700; font-size:17px; padding:4px 0 5px; border-bottom:1px solid #000; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .row{ display:flex; border-bottom:1px solid #000; }
+  .cell{ display:flex; align-items:center; height:25px; padding:0 8px; box-sizing:border-box; border-right:1px solid #000; min-width:0; }
+  .cell:last-child{ border-right:0; }
+  .cell label{ font-size:11.5px; white-space:nowrap; margin-right:3px; }
+  .fld{ flex:1; min-width:0; border:0; background:transparent; font:13px Arial,Helvetica,sans-serif; color:#000; padding:0 2px; outline:none; height:22px; border-radius:0; }
+  .fld:focus,.box:focus{ background:#eef3ff; }
+  .body{ padding:0 10px 78px; }
+  .q{ margin-top:18px; font-weight:700; font-size:13px; }
+  .q:first-child{ margin-top:16px; }
+  .q small{ display:block; font-weight:400; font-style:italic; font-size:11.5px; margin-top:1px; }
+  .box{ display:block; width:100%; box-sizing:border-box; border:0; outline:none; resize:none; overflow:hidden; margin-top:7px; padding:0; font:13px/23px Arial,Helvetica,sans-serif; color:#000; border-radius:0; background-color:transparent;
+    background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 22px,#c8c8c8 22px,#c8c8c8 23px); background-attachment:local; }
+  .val{ white-space:pre-wrap; word-break:break-word; }
+  .sigwrap{ width:245px; margin:0 0 0 auto; }
+  #sig{ width:100%; height:78px; display:block; touch-action:none; cursor:crosshair; }
+  .sigline{ border-top:1px solid #000; text-align:center; font-size:11px; padding-top:2px; min-height:2px; font-weight:700; }
+  .siglbl{ text-align:center; font-size:10px; margin-top:2px; }
+  .hint{ text-align:center; font-size:13px; color:var(--muted); margin:14px 10px; }
+  .clr{ background:none; border:0; text-decoration:underline; font-size:12px; color:var(--muted); cursor:pointer; display:block; margin:4px auto 0; }
+  @media print{ .no-print{display:none!important} body{background:#fff} :root{padding:0} .wrap{padding:0} .sheet{zoom:1!important;box-shadow:none;width:auto;min-height:0;padding:0} .sheet,.sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact} @page{size:A4 portrait;margin:14mm} }
+</style>
+</head>
+<body>
+<div class="top no-print"><div class="in">
+  <span>Daily Incident Report</span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="btnNew">New report</button>
+    <button class="btn" id="btnPrint">Print</button>
+    <button class="btn main" id="btnPdf">Download PDF</button>
+  </span>
+</div></div>
+
+<div class="wrap"><div class="sheet" id="sheet">
+  <div class="frm">
+    <div class="title">INCIDENT REPORT</div>
+    <div class="row">
+      <div class="cell" style="width:52%"><label>LOCATION:</label><input class="fld" data-k="location"></div>
+      <div class="cell" style="flex:1"><label>DATE:</label><input class="fld" type="date" data-k="date" id="date"></div>
+    </div>
+    <div class="row">
+      <div class="cell" style="width:58%"><label>NAME:</label><input class="fld" data-k="name" id="name"></div>
+      <div class="cell" style="width:21%"><label>AGENCY:</label><input class="fld" data-k="agency"></div>
+      <div class="cell" style="flex:1"><label>FLEET:</label><input class="fld" data-k="fleet"></div>
+    </div>
+    <div class="row"><div class="cell" style="flex:1"><label>INCIDENT:</label><input class="fld" data-k="incident"></div></div>
+    <div class="title" style="border-top:0">DETAILS</div>
+    <div class="body" style="border-top:0">
+      <div class="q" style="margin-top:16px">WHAT HAPPENED?<small>(ANO ANG NANGYARI?)</small></div><textarea class="box" data-k="what" data-lines="3"></textarea>
+      <div class="q">WHEN DID THIS HAPPEN?<small>(KAILAN ITO NANGYARI?)</small></div><textarea class="box" data-k="when" data-lines="2"></textarea>
+      <div class="q">WHERE DID IT OCCUR?<small>(SAAN ITO NANGYARI?)</small></div><textarea class="box" data-k="where" data-lines="2"></textarea>
+      <div class="q">WHY DID IT HAPPEN?<small>(BAKIT ITO NANGYARI?)</small></div><textarea class="box" data-k="why" data-lines="3"></textarea>
+      <div class="q">WHO IS/ARE INVOLVED?<small>(SINO ANG MGA NASANGKOT?)</small></div><textarea class="box" data-k="who" data-lines="2"></textarea>
+    </div>
+  </div>
+  <div class="sigwrap" style="margin-top:62px">
+    <canvas id="sig" width="490" height="156"></canvas>
+    <div class="sigline" id="printed"></div>
+    <div class="siglbl">SIGNATURE OVER PRINTED NAME</div>
+    <div class="no-print no-export" style="display:flex;justify-content:center;gap:16px"><button class="clr" id="upSig" style="margin:4px 0 0">Upload signature</button><button class="clr" id="clearSig" style="margin:4px 0 0">Clear signature</button></div>
+  </div>
+</div>
+<p class="hint no-print">Fill in the form, then tap Download PDF and send the file for printing. Your entries stay saved on this device until you tap New report.</p>
+</div>
+
+<input type="file" id="sigFile" accept="image/*" style="display:none">
+<script>
+const $ = s => document.querySelector(s);
+const fields = [...document.querySelectorAll('[data-k]')];
+const sig = $('#sig'), ctx = sig.getContext('2d'), sheet = $('#sheet');
+const KEY = 'incident-report-draft';
+let drawn=false, drawing=false;
+
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function grow(t){ if(t.tagName!=='TEXTAREA') return; const min=23*(+t.dataset.lines||2); t.style.height='auto'; t.style.height=Math.max(min,Math.ceil(t.scrollHeight/23)*23)+'px'; }
+function fit(){ const z=Math.min(1,(window.innerWidth-16)/794); sheet.style.zoom=z; }
+function save(){ try{ const o={}; fields.forEach(f=>o[f.dataset.k]=f.value); o.sig=drawn?sig.toDataURL():''; localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+function load(){
+  let o=null; try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+  if(o){ fields.forEach(f=>{ if(o[f.dataset.k]!=null) f.value=o[f.dataset.k]; });
+    if(o.sig){ const im=new Image(); im.onload=()=>{ctx.drawImage(im,0,0); drawn=true;}; im.src=o.sig; } }
+  if(!$('#date').value) $('#date').value=today();
+  { let s=null; try{ s=localStorage.getItem(SIG_KEY); }catch(e){} if(s && !(o&&o.sig)) putSig(s); }
+  fields.forEach(grow); $('#printed').textContent=$('#name').value; fit();
+}
+fields.forEach(f=>f.addEventListener('input',()=>{ grow(f); if(f.id==='name') $('#printed').textContent=f.value; save(); }));
+window.addEventListener('resize',fit);
+
+function pos(e){ const r=sig.getBoundingClientRect(); return {x:(e.clientX-r.left)*sig.width/r.width, y:(e.clientY-r.top)*sig.height/r.height}; }
+sig.addEventListener('pointerdown',e=>{ drawing=true; sig.setPointerCapture(e.pointerId); const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineWidth=3; ctx.lineCap='round'; ctx.strokeStyle='#0b1a5c'; });
+sig.addEventListener('pointermove',e=>{ if(!drawing) return; const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); drawn=true; });
+['pointerup','pointercancel'].forEach(ev=>sig.addEventListener(ev,()=>{ if(drawing){ drawing=false; save(); } }));
+const SIG_KEY='incident-report-signature';
+function putSig(url){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ ctx.clearRect(0,0,sig.width,sig.height); const sc=Math.min(sig.width/im.width,sig.height/im.height); const w=im.width*sc,h=im.height*sc; ctx.drawImage(im,(sig.width-w)/2,(sig.height-h)/2,w,h); drawn=true; res(); }; im.src=url; }); }
+function cleanSig(img){
+  const k=Math.min(1,1000/Math.max(img.width,img.height));
+  const c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height), p=d.data, n=c.width*c.height;
+  const hist=new Array(256).fill(0), lum=new Uint8Array(n);
+  for(let i=0;i<n;i++){ const v=Math.round(0.299*p[i*4]+0.587*p[i*4+1]+0.114*p[i*4+2]); lum[i]=v; hist[v]++; }
+  let acc=0, paper=255; for(let v=0;v<256;v++){ acc+=hist[v]; if(acc>=n*0.9){ paper=v; break; } }
+  const hi=paper*0.88, lo=paper*0.6;
+  let x0=c.width,y0=c.height,x1=0,y1=0;
+  for(let i=0;i<n;i++){ let a=(hi-lum[i])/(hi-lo); a=a<0?0:a>1?1:a; p[i*4+3]=Math.round(a*255);
+    if(a>0.25){ const px=i%c.width, py=(i/c.width)|0; if(px<x0)x0=px; if(px>x1)x1=px; if(py<y0)y0=py; if(py>y1)y1=py; } }
+  x.putImageData(d,0,0);
+  if(x1<=x0||y1<=y0) return c.toDataURL('image/png');
+  const m=6; x0=Math.max(0,x0-m); y0=Math.max(0,y0-m); x1=Math.min(c.width-1,x1+m); y1=Math.min(c.height-1,y1+m);
+  const o=document.createElement('canvas'); o.width=x1-x0+1; o.height=y1-y0+1;
+  o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+  return o.toDataURL('image/png');
+}
+$('#upSig').onclick=()=>$('#sigFile').click();
+$('#sigFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader();
+  r.onload=()=>{ const im=new Image(); im.onload=async()=>{ const url=cleanSig(im); await putSig(url); try{ localStorage.setItem(SIG_KEY,url); }catch(err){} save(); }; im.src=r.result; };
+  r.readAsDataURL(f); e.target.value=''; };
+$('#clearSig').onclick=()=>{ ctx.clearRect(0,0,sig.width,sig.height); drawn=false; try{ localStorage.removeItem(SIG_KEY); }catch(e){} save(); };
+
+let armed=null;
+$('#btnNew').onclick=()=>{
+  const b=$('#btnNew');
+  if(!armed){ b.textContent='Tap again to clear'; b.style.background='#c0392b'; armed=setTimeout(()=>{ armed=null; b.textContent='New report'; b.style.background=''; },3500); return; }
+  clearTimeout(armed); armed=null; b.textContent='New report'; b.style.background='';
+  fields.forEach(f=>{ f.value=''; }); $('#printed').textContent='';
+  $('#date').value=today(); ctx.clearRect(0,0,sig.width,sig.height); drawn=false;
+  { let s=null; try{ s=localStorage.getItem(SIG_KEY); }catch(e){} if(s) putSig(s); }
+  fields.forEach(grow); save(); window.scrollTo(0,0);
+};
+
+$('#btnPrint').onclick=()=>{ try{ window.print(); }catch(e){} };
+
+async function exportPdf(){
+  const btn=$('#btnPdf'); btn.disabled=true; const old=btn.textContent; btn.textContent='Preparing…';
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';
+  const clone=sheet.cloneNode(true);
+  clone.style.cssText='width:794px;min-height:0;box-shadow:none';
+  clone.querySelectorAll('.no-export').forEach(n=>n.remove());
+  const srcs=[...sheet.querySelectorAll('input,textarea')], dst=[...clone.querySelectorAll('input,textarea')];
+  dst.forEach((el,i)=>{ const s=srcs[i]; const d=document.createElement('div'); d.className=el.className+' val'; d.textContent=s.value;
+    if(s.type==='date' && s.value){ const [y,m,dd]=s.value.split('-'); d.textContent=m+'/'+dd+'/'+y; }
+    if(el.tagName==='INPUT'){ d.style.lineHeight='22px'; el.replaceWith(d); }
+    else {
+      const n=Math.max(+s.dataset.lines||2, Math.round((parseInt(s.style.height)||0)/23));
+      const w=document.createElement('div'); w.style.cssText='position:relative;margin-top:7px;height:'+(n*23)+'px';
+      for(let k=1;k<=n;k++){ const ln=document.createElement('div'); ln.style.cssText='position:absolute;left:0;right:0;top:'+(k*23-1)+'px;height:1px;background:#c8c8c8'; w.appendChild(ln); }
+      d.style.cssText='position:relative;margin-top:0;min-height:0;height:auto;line-height:23px'; d.style.backgroundImage='none';
+      w.appendChild(d); el.replaceWith(w);
+    } });
+  const img=new Image(); img.src=sig.toDataURL(); img.style.cssText='width:100%;height:78px;object-fit:contain;display:block';
+  clone.querySelector('#sig').replaceWith(img);
+  holder.appendChild(clone); document.body.appendChild(holder);
+  try{
+    await img.decode().catch(()=>{});
+    const canvas=await html2canvas(clone,{scale:2,backgroundColor:'#fff'});
+    const {jsPDF}=window.jspdf; const pdf=new jsPDF({unit:'mm',format:'a4'});
+    const pw=210, ph=297; const pxPage=Math.floor(canvas.width*ph/pw);
+    for(let y=0,pg=0; y<canvas.height; y+=pxPage,pg++){
+      const sh=Math.min(pxPage,canvas.height-y);
+      const part=document.createElement('canvas'); part.width=canvas.width; part.height=sh;
+      const pc=part.getContext('2d'); pc.fillStyle='#fff'; pc.fillRect(0,0,part.width,sh); pc.drawImage(canvas,0,y,canvas.width,sh,0,0,canvas.width,sh);
+      if(pg>0) pdf.addPage();
+      pdf.addImage(part.toDataURL('image/jpeg',0.95),'JPEG',0,0,pw,sh*pw/canvas.width);
+    }
+    const nm=($('#name').value||'report').trim().replace(/[^\w\-]+/g,'_');
+    const fname='Incident_Report_'+$('#date').value+'_'+nm+'.pdf';
+    let dl=null;
+    try{ dl=(window.claude&&claude.use)?await claude.use('downloads'):null; }catch(e){ if(e&&e.code==='declined') throw e; }
+    if(dl){ await dl.save({filename:fname,data:pdf.output('blob')}); }
+    else { const a=document.createElement('a'); a.href=URL.createObjectURL(pdf.output('blob')); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); }
+  }catch(e){ if(!e||e.code!=='declined'){ btn.textContent='Failed, try again'; await new Promise(r=>setTimeout(r,2500)); } }
+  finally{ holder.remove(); btn.disabled=false; btn.textContent=old; }
+}
+$('#btnPdf').onclick=exportPdf;
+load();
+</script>
+</body>
+</html>
